@@ -1,0 +1,65 @@
+═══════════════════════════════════════════════════════════════════
+             ⚠️ PORT ISSUE TROUBLESHOOTING
+═══════════════════════════════════════════════════════════════════
+
+The vite.config.ts shows port 8080 (not 5173).
+
+But you say "both won't run" - what does that mean?
+
+═══════════════════════════════════════════════════════════════════
+                CHECK WHAT'S HAPPENING
+═══════════════════════════════════════════════════════════════════
+
+Option 1: Port is already in use
+
+  Run this command to check what's using port 8080:
+  
+  netstat -ano | findstr :8080
+  
+  If something is using it, you need to stop that process.
+
+═══════════════════════════════════════════════════════════════════
+
+Option 2: Dev server crashed
+
+  What error message do you see?
+  Copy and paste the FULL ERROR here.
+
+═══════════════════════════════════════════════════════════════════
+
+Option 3: Try this
+
+  1. Press Ctrl+C to stop current server (if running)
+  
+  2. Run: npm install
+  
+  3. Run: npm run dev
+  
+  4. Tell me what happens
+
+═══════════════════════════════════════════════════════════════════
+
+Option 4: Use port 3000 instead
+
+  Edit vite.config.ts and change line 15 from:
+  
+    port: 8080,
+  
+  To:
+  
+    port: 3000,
+  
+  Then try: npm run dev
+
+═══════════════════════════════════════════════════════════════════
+                WHAT TO TELL ME
+═══════════════════════════════════════════════════════════════════
+
+Send a screenshot or copy-paste:
+
+1. What's the exact error message you see?
+2. Does "npm run dev" start and then crash?
+3. Or does it fail to start at all?
+4. Any error about ports?
+
+═══════════════════════════════════════════════════════════════════

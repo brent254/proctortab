@@ -1,0 +1,48 @@
+═══════════════════════════════════════════════════════════════════
+            ✅ SIMPLIFIED - REMOVED OCR COMPLEXITY
+═══════════════════════════════════════════════════════════════════
+
+I removed the OCR code - it was causing build errors.
+
+Now using PURE aggressive cleaning approach - simpler and faster!
+
+═══════════════════════════════════════════════════════════════════
+                  TRY THIS NOW (3 steps)
+═══════════════════════════════════════════════════════════════════
+
+Step 1: Clean install
+  cd C:\Users\Userr\Desktop\proctortab
+  npm install --force
+
+Step 2: Build
+  npm run build
+
+Step 3: Preview
+  npm run preview
+
+═══════════════════════════════════════════════════════════════════
+                  IF BUILD FAILS
+═══════════════════════════════════════════════════════════════════
+
+Copy-paste the ERROR message you see and send it to me.
+
+Don't guess - send EXACT error text.
+
+═══════════════════════════════════════════════════════════════════
+                IF BUILD SUCCEEDS
+═══════════════════════════════════════════════════════════════════
+
+1. Open: http://localhost:8080
+
+2. Dashboard → Upload Module → Select your PDF
+
+3. Generate Questions
+
+4. Check console (F12) for:
+   [ExtractClean] ✓ PDF: XXX → YYY chars (90% removed)
+
+5. Review questions - should be CLEAN now!
+
+═══════════════════════════════════════════════════════════════════
+
+Report results!

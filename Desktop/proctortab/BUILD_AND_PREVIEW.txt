@@ -1,0 +1,44 @@
+═══════════════════════════════════════════════════════════════════
+           🔧 QUICK FIX - BUILD AND PREVIEW INSTEAD
+═══════════════════════════════════════════════════════════════════
+
+Since dev server won't run, let's build the project and preview it:
+
+═══════════════════════════════════════════════════════════════════
+                    3 QUICK STEPS
+═══════════════════════════════════════════════════════════════════
+
+Step 1: Kill any running servers (Ctrl+C if dev is still running)
+
+Step 2: Build the project
+  npm run build
+
+Step 3: Preview the build
+  npm run preview
+
+═══════════════════════════════════════════════════════════════════
+                    WHAT YOU'LL SEE
+═══════════════════════════════════════════════════════════════════
+
+After "npm run preview" you should see:
+
+  ➜  Preview: http://localhost:8080/
+  ➜  press h to show help
+
+Then just open that URL in your browser!
+
+═══════════════════════════════════════════════════════════════════
+                    TEST YOUR FIX
+═══════════════════════════════════════════════════════════════════
+
+1. Open: http://localhost:8080
+2. Upload your problematic PDF
+3. Generate questions
+4. Check console (F12) for [OCR] messages
+5. Review questions - should be CLEAN!
+
+═══════════════════════════════════════════════════════════════════
+
+Try this approach NOW!
+
+Report back when it works!

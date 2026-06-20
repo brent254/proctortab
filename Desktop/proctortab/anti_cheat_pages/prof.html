@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="tl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Professor - AntiCheat</title>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 24px; }
+      .row { margin: 10px 0; }
+      input { padding: 8px; width: 260px; }
+      button { padding: 10px 12px; margin-right: 8px; cursor: pointer; }
+      .status { margin-top: 12px; padding: 12px; background: #f7fbff; border: 1px solid #d6e8ff; border-radius: 8px; }
+      .log { margin-top: 12px; padding: 12px; background: #fafafa; border: 1px solid #e6e6e6; border-radius: 8px; max-width: 720px; }
+      .log-item { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; padding: 4px 0; border-bottom: 1px dashed #e6e6e6; }
+      .log-item:last-child { border-bottom: 0; }
+      .warn { color: #9a5b00; }
+      .ok { color: #0b6b2f; }
+      .err { color: #b00020; }
+      .small { font-size: 12px; opacity: .85; }
+    </style>
+  </head>
+  <body>
+    <h2>Professor Page</h2>
+
+    <div class="row">
+      <label>ESP IP (same Wi‑Fi):</label><br />
+      <input id="espIp" value="192.168.1.50" />
+      <button id="saveIp">Save</button>
+      <div class="small">Same IP ito ng ginagamit sa student page.</div>
+    </div>
+
+    <div class="row">
+      <div class="small">
+        Connection:
+        <label><input type="radio" name="mode" value="esp" checked /> ESP (Wi‑Fi)</label>
+        <label style="margin-left: 12px;"><input type="radio" name="mode" value="usb" /> Direct USB Arduino</label>
+      </div>
+      <div class="small warn">
+        Kung “Direct USB Arduino”, kailangan naka-USB ang Arduino sa prof PC, at Chrome/Edge + HTTPS/localhost.
+      </div>
+      <button id="connectUsb" style="margin-top:8px;">Connect USB</button>
+    </div>
+
+    <div class="row">
+      <button onclick="sendCmd('TAB_SWITCH')">TAB_SWITCH</button>
+      <button onclick="sendCmd('SCREENSHOT')">SCREENSHOT</button>
+      <button onclick="sendCmd('MOUSE_SENS')">MOUSE_SENS</button>
+      <button onclick="sendCmd('FULLSCREEN_EXIT')">FULLSCREEN_EXIT</button>
+      <button onclick="sendCmd('RESET')">RESET</button>
+    </div>
+
+    <div class="status" id="status">
+      Status: <span class="warn">Ready</span>
+    </div>
+
+    <div class="log">
+      <div class="small">Local log lang ito sa browser ng prof (pang-check na may na-send).</div>
+      <div id="logList"></div>
+    </div>
+
+    <script>
+      const STORAGE_KEY = "antiCheatEspIp";
+      let ESP_IP = localStorage.getItem(STORAGE_KEY) || "192.168.1.50";
+      const MODE_KEY = "antiCheatMode";
+      let MODE = localStorage.getItem(MODE_KEY) || "esp"; // esp | usb
+      let port = null;
+      let writer = null;
+
+      const $ = (id) => document.getElementById(id);
+      $("espIp").value = ESP_IP;
+
+      $("saveIp").addEventListener("click", () => {
+        ESP_IP = $("espIp").value.trim();
+        localStorage.setItem(STORAGE_KEY, ESP_IP);
+        setStatus(`Saved ESP IP: ${ESP_IP}`, "ok");
+      });
+
+      // init mode radios
+      for (const el of document.querySelectorAll("input[name='mode']")) {
+        el.checked = (el.value === MODE);
+        el.addEventListener("change", () => {
+          MODE = el.value;
+          localStorage.setItem(MODE_KEY, MODE);
+          setStatus(`Mode: ${MODE === "esp" ? "ESP (Wi‑Fi)" : "Direct USB Arduino"}`, "warn");
+        });
+      }
+
+      async function connectUsb() {
+        if (!("serial" in navigator)) {
+          setStatus("Walang Web Serial sa browser na ito. Gumamit ng Chrome/Edge.", "err");
+          return;
+        }
+        try {
+          port = await navigator.serial.requestPort();
+          await port.open({ baudRate: 9600 });
+          writer = port.writable.getWriter();
+          MODE = "usb";
+          localStorage.setItem(MODE_KEY, MODE);
+          for (const el of document.querySelectorAll("input[name='mode']")) el.checked = (el.value === MODE);
+          setStatus("USB Connected (9600 baud)", "ok");
+          addLog(`${new Date().toLocaleTimeString()} USB connected`);
+        } catch (e) {
+          setStatus(`USB connect failed: ${e?.message || e}`, "err");
+        }
+      }
+      $("connectUsb").addEventListener("click", connectUsb);
+
+      function setStatus(msg, cls) {
+        $("status").innerHTML = `Status: <span class="${cls}">${escapeHtml(msg)}</span>`;
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, (c) => ({
+          "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"
+        }[c]));
+      }
+
+      function addLog(line) {
+        const item = document.createElement("div");
+        item.className = "log-item";
+        item.textContent = line;
+        $("logList").prepend(item);
+      }
+
+      async function sendCmd(cmd) {
+        if (MODE === "usb") {
+          if (!writer) {
+            setStatus("Hindi pa connected ang USB. Click 'Connect USB' muna.", "err");
+            return;
+          }
+          try {
+            const data = new TextEncoder().encode(cmd + "\n");
+            await writer.write(data);
+            setStatus(`Sent via USB: ${cmd}`, "ok");
+            addLog(`${new Date().toLocaleTimeString()} USB  ${cmd}`);
+          } catch (e) {
+            setStatus(`USB write failed: ${e?.message || e}`, "err");
+            addLog(`${new Date().toLocaleTimeString()} USB! ${cmd}`);
+          }
+          return;
+        }
+
+        const url = `http://${ESP_IP}/command?val=${encodeURIComponent(cmd)}`;
+        try {
+          const r = await fetch(url, { method: "GET" });
+          const t = await r.text().catch(() => "");
+          if (!r.ok) {
+            setStatus(`Failed (${r.status}): ${t || "request error"}`, "err");
+            addLog(`${new Date().toLocaleTimeString()} FAIL ${cmd}`);
+            return;
+          }
+          setStatus(`Sent via ESP: ${cmd}`, "ok");
+          addLog(`${new Date().toLocaleTimeString()} ESP  ${cmd}`);
+        } catch (e) {
+          setStatus(`Error: hindi maabot ang ESP (${e?.message || e})`, "err");
+          addLog(`${new Date().toLocaleTimeString()} ERR  ${cmd}`);
+        }
+      }
+      window.sendCmd = sendCmd;
+    </script>
+  </body>
+</html>
