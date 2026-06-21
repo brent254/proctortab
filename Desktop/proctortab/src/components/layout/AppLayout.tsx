@@ -1,6 +1,6 @@
 import { ReactNode, useState } from 'react';
 import { AppSidebar } from './AppSidebar';
-import { Menu, X, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { LogsPanel } from '@/components/logs/LogsPanel';
 const addLog = (type: "LOGIN" | "LOGOUT") => {
   const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
@@ -50,20 +50,14 @@ export const AppLayout = ({ children, activeTab, onTabChange, onLogout }: AppLay
       ? storedUser?.name
       : storedUser?.name || "Unknown User";
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [isSidebarHidden, setIsSidebarHidden] = useState(false);
 
   const handleTabChange = (tab: string) => {
     onTabChange(tab);
-    setIsSidebarOpen(false); // Close sidebar on mobile after selection
+    setIsSidebarOpen(false);
   };
 
   const handleHeaderMenuClick = () => {
-    if (isSidebarHidden) {
-      setIsSidebarHidden(false);
-      setIsSidebarOpen(true);
-    } else {
-      setIsSidebarOpen(!isSidebarOpen);
-    }
+    setIsSidebarOpen(!isSidebarOpen);
   };
 
   return (
@@ -77,15 +71,13 @@ export const AppLayout = ({ children, activeTab, onTabChange, onLogout }: AppLay
       )}
 
       {/* Sidebar */}
-      {!isSidebarHidden && (
-        <div className={`
-          fixed inset-y-0 left-0 z-50 w-64 transform transition-transform duration-300 ease-in-out
-          md:relative md:translate-x-0
-          ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}
-        `}>
-          <AppSidebar activeTab={activeTab} onTabChange={handleTabChange} onLogout={onLogout} />
-        </div>
-      )}
+      <div className={`
+        fixed inset-y-0 left-0 z-50 w-64 transform transition-transform duration-300 ease-in-out
+        md:relative md:translate-x-0
+        ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}
+      `}>
+        <AppSidebar activeTab={activeTab} onTabChange={handleTabChange} onLogout={onLogout} />
+      </div>
 
       {/* Main Content */}
      <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
@@ -233,24 +225,6 @@ export const AppLayout = ({ children, activeTab, onTabChange, onLogout }: AppLay
           </div>
         </div>
       </div>
-
-      {/* Floating Toggle Button - Always Visible */}
-      <button
-        onClick={() => {
-          setIsSidebarHidden(!isSidebarHidden);
-          if (!isSidebarHidden) {
-            setIsSidebarOpen(false);
-          }
-        }}
-        className="fixed bottom-6 right-6 z-50 bg-primary hover:bg-primary/90 text-primary-foreground p-3 rounded-full shadow-lg transition-all duration-300 hover:scale-110"
-        title={isSidebarHidden ? "Show Sidebar" : "Hide Sidebar"}
-      >
-        {isSidebarHidden ? (
-          <PanelLeftOpen className="w-6 h-6" />
-        ) : (
-          <PanelLeftClose className="w-6 h-6" />
-        )}
-      </button>
     </div>
   );
 };
